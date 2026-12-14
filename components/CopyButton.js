@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import { primary } from "../lib/ui";
 
 export default function CopyButton({ text, label = "Copy" }) {
   const [status, setStatus] = useState(label);
@@ -15,9 +14,5 @@ export default function CopyButton({ text, label = "Copy" }) {
     setTimeout(() => setStatus(label), 2000);
   }
 
-  return (
-    <button type="button" onClick={copy} className={primary}>
-      {status}
-    </button>
-  );
+  return <button type="button" onClick={copy} className="btn btn-primary">{status}</button>;
 }

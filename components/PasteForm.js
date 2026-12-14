@@ -1,13 +1,9 @@
 "use client";
 import { useState } from "react";
 import CopyButton from "./CopyButton";
-import { field, glass, primary, secondary } from "../lib/ui";
 
 const EXPIRY = [["", "Never"], ["60", "1 min"], ["3600", "1 hour"], ["86400", "1 day"], ["604800", "1 week"], ["custom", "Custom"]];
-const VIEW_PRESETS = [["", "Unlimited"], ["1", "1"], ["5", "5"], ["10", "10"]];
-const chip = "rounded-full border px-4 py-2 text-sm font-medium shadow-sm transition";
-const chipOn = "border-transparent bg-slate-900 text-white";
-const chipOff = "border-white/80 bg-white/50 text-slate-600 hover:bg-white";
+const VIEWS = [["", "No limit"], ["1", "1"], ["5", "5"]];
 
 export default function PasteForm() {
   const [content, setContent] = useState("");
@@ -17,25 +13,6 @@ export default function PasteForm() {
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [sample, setSample] = useState("");
-
-  // Each card below fills in the form to demonstrate a feature.
-  const examples = [
-    ["Expiring links", "Set a time limit and the paste disappears after it.", "Try a 1 minute link", () => { setExpiry("60"); fill("This paste disappears after 1 minute."); }],
-    ["View limits", "Cap how many times the API will return it.", "Try a 1 view limit", () => { setViews("1"); fill("The API returns this paste only once."); }],
-    ["Safe by default", "Scripts in a paste show as text and never run.", "Try a script", () => fill("<script>alert('hello')</script>")],
-  ];
-
-  function fill(text) {
-    // Never overwrite text the user has typed.
-    if (!content.trim() || content === sample) {
-      setContent(text);
-      setSample(text);
-    }
-    setUrl("");
-    setError("");
-    document.getElementById("paste-form").scrollIntoView({ behavior: "smooth" });
-  }
 
   async function submit(event) {
     event.preventDefault();
@@ -62,82 +39,65 @@ export default function PasteForm() {
   }
 
   return (
-    <div className="space-y-5">
-      <form id="paste-form" onSubmit={submit} className={`${glass} space-y-5 p-5 sm:p-7`}>
-        <label className="block text-sm font-semibold">
-          Your text
-          <textarea
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            rows={11}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !busy && content.trim()) e.currentTarget.form.requestSubmit();
-            }}
-            placeholder="Paste code, notes or anything else..."
-            className={`${field} mt-2 resize-y font-mono text-sm font-normal`}
-          />
-        </label>
+    <div className="grid items-start gap-4 lg:grid-cols-[1fr_20rem]">
+      <form id="paste-form" onSubmit={submit} className="glass flex flex-col overflow-hidden">
+        <div className="panel-head">
+          <span>New paste</span>
+          <span>{content.split("\n").length} lines · {content.length.toLocaleString("en-US")} characters</span>
+        </div>
+        <textarea
+          aria-label="Your text"
+          autoFocus
+          value={content}
+          onChange={(e) => setContent(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !busy && content.trim()) e.currentTarget.form.requestSubmit();
+          }}
+          placeholder="Paste or type here..."
+          className="h-[calc(100dvh-11rem)] min-h-80 w-full resize-none bg-transparent p-5 font-mono text-sm leading-7 outline-none"
+        />
+      </form>
 
+      <aside className="glass space-y-6 p-5">
         <fieldset>
-          <legend className="mb-2 text-sm font-semibold">Expires</legend>
-          <div className="flex flex-wrap gap-2">
+          <legend className="label">Expires</legend>
+          <div className="segments">
             {EXPIRY.map(([value, label]) => (
-              <label key={label} className="cursor-pointer">
-                <input type="radio" name="expiry" value={value} checked={expiry === value} onChange={() => setExpiry(value)} className="peer sr-only" />
-                <span className="block rounded-full border border-white/80 bg-white/50 px-4 py-2 text-sm font-medium text-slate-600 shadow-sm transition peer-checked:border-transparent peer-checked:bg-slate-900 peer-checked:text-white peer-focus-visible:ring-4 peer-focus-visible:ring-indigo-300">{label}</span>
+              <label key={label}>
+                <input type="radio" name="expiry" value={value} checked={expiry === value} onChange={() => setExpiry(value)} className="sr-only" />
+                <span className={`segment ${expiry === value ? "segment-on" : ""}`}>{label}</span>
               </label>
             ))}
           </div>
-        </fieldset>
-
-        <div className="grid gap-4 sm:grid-cols-2 empty:hidden">
           {expiry === "custom" && (
-            <label className="block text-sm font-semibold">
-              Seconds until expiry
-              <input type="number" min="1" step="1" required value={seconds} onChange={(e) => setSeconds(e.target.value)} className={`${field} mt-2 font-normal`} />
-            </label>
+            <input form="paste-form" type="number" min="1" step="1" required value={seconds} onChange={(e) => setSeconds(e.target.value)} placeholder="Seconds" aria-label="Seconds until expiry" className="field mt-2" />
           )}
-        </div>
+        </fieldset>
 
         <fieldset>
-          <legend className="mb-2 text-sm font-semibold">Max API views</legend>
-          <div className="flex flex-wrap items-center gap-2">
-            {VIEW_PRESETS.map(([value, label]) => (
-              <button key={label} type="button" aria-pressed={views === value} onClick={() => setViews(value)} className={`${chip} ${views === value ? chipOn : chipOff}`}>{label}</button>
+          <legend className="label">Max API views</legend>
+          <div className="segments">
+            {VIEWS.map(([value, label]) => (
+              <button key={label} type="button" aria-pressed={views === value} onClick={() => setViews(value)} className={`segment ${views === value ? "segment-on" : ""}`}>{label}</button>
             ))}
-            <input type="number" min="1" step="1" value={views} onChange={(e) => setViews(e.target.value)} placeholder="Custom" aria-label="Custom view limit" className={`${field} !w-28 !rounded-full !py-2 text-sm`} />
           </div>
+          <input form="paste-form" type="number" min="1" step="1" value={views} onChange={(e) => setViews(e.target.value)} placeholder="Or type a number" aria-label="Custom view limit" className="field mt-2" />
         </fieldset>
 
-        <div className="flex items-center justify-between gap-4">
-          <span className="text-sm text-slate-500">{content.length.toLocaleString("en-US")} characters<span className="hidden sm:inline"> · Ctrl/⌘ + Enter to create</span></span>
-          <button disabled={busy || !content.trim()} className={primary}>{busy ? "Creating..." : "Create paste"}</button>
-        </div>
-      </form>
+        <button form="paste-form" disabled={busy || !content.trim()} className="btn btn-primary w-full !py-3">{busy ? "Creating..." : "Create paste"}</button>
 
-      {error && <p role="alert" className="rounded-2xl border border-red-200 bg-red-50/80 px-4 py-3 text-red-700 backdrop-blur">{error}</p>}
-      {url && (
-        <section aria-live="polite" className={`${glass} p-5 sm:p-7`}>
-          <p className="mb-3 text-sm font-semibold">Your link is ready</p>
-          <div className="flex flex-wrap gap-2">
-            <input readOnly aria-label="Paste link" value={url} onFocus={(e) => e.target.select()} className={`${field} min-w-52 flex-1`} />
-            <CopyButton text={url} />
-            <a href={url} target="_blank" rel="noreferrer" className={secondary}>Open</a>
-          </div>
-        </section>
-      )}
-
-      <ul className="grid gap-4 pt-3 sm:grid-cols-3">
-        {examples.map(([title, text, action, run]) => (
-          <li key={title}>
-            <button type="button" onClick={run} className={`${glass} flex h-full w-full cursor-pointer flex-col p-5 text-left transition hover:-translate-y-1 hover:bg-white/80`}>
-              <span className="font-semibold">{title}</span>
-              <span className="mt-1 text-sm text-slate-500">{text}</span>
-              <span className="mt-auto pt-3 text-sm font-semibold text-indigo-600">{action} →</span>
-            </button>
-          </li>
-        ))}
-      </ul>
+        {error && <p role="alert" className="rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-700">{error}</p>}
+        {url && (
+          <section aria-live="polite" className="border-t border-[var(--line)] pt-5">
+            <p className="label">Your link is ready</p>
+            <input readOnly aria-label="Paste link" value={url} onFocus={(e) => e.target.select()} className="field" />
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <CopyButton text={url} />
+              <a href={url} target="_blank" rel="noreferrer" className="btn btn-secondary">Open</a>
+            </div>
+          </section>
+        )}
+      </aside>
     </div>
   );
 }
