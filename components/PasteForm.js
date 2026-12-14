@@ -4,6 +4,10 @@ import CopyButton from "./CopyButton";
 import { field, glass, primary, secondary } from "../lib/ui";
 
 const EXPIRY = [["", "Never"], ["60", "1 min"], ["3600", "1 hour"], ["86400", "1 day"], ["604800", "1 week"], ["custom", "Custom"]];
+const VIEW_PRESETS = [["", "Unlimited"], ["1", "1"], ["5", "5"], ["10", "10"]];
+const chip = "rounded-full border px-4 py-2 text-sm font-medium shadow-sm transition";
+const chipOn = "border-transparent bg-slate-900 text-white";
+const chipOff = "border-white/80 bg-white/50 text-slate-600 hover:bg-white";
 
 export default function PasteForm() {
   const [content, setContent] = useState("");
@@ -47,6 +51,9 @@ export default function PasteForm() {
             value={content}
             onChange={(e) => setContent(e.target.value)}
             rows={11}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !busy && content.trim()) e.currentTarget.form.requestSubmit();
+            }}
             placeholder="Paste code, notes or anything else..."
             className={`${field} mt-2 resize-y font-mono text-sm font-normal`}
           />
@@ -64,21 +71,27 @@ export default function PasteForm() {
           </div>
         </fieldset>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 empty:hidden">
           {expiry === "custom" && (
             <label className="block text-sm font-semibold">
               Seconds until expiry
               <input type="number" min="1" step="1" required value={seconds} onChange={(e) => setSeconds(e.target.value)} className={`${field} mt-2 font-normal`} />
             </label>
           )}
-          <label className="block text-sm font-semibold">
-            Max API views
-            <input type="number" min="1" step="1" value={views} onChange={(e) => setViews(e.target.value)} placeholder="Unlimited" className={`${field} mt-2 font-normal`} />
-          </label>
         </div>
 
+        <fieldset>
+          <legend className="mb-2 text-sm font-semibold">Max API views</legend>
+          <div className="flex flex-wrap items-center gap-2">
+            {VIEW_PRESETS.map(([value, label]) => (
+              <button key={label} type="button" aria-pressed={views === value} onClick={() => setViews(value)} className={`${chip} ${views === value ? chipOn : chipOff}`}>{label}</button>
+            ))}
+            <input type="number" min="1" step="1" value={views} onChange={(e) => setViews(e.target.value)} placeholder="Custom" aria-label="Custom view limit" className={`${field} !w-28 !rounded-full !py-2 text-sm`} />
+          </div>
+        </fieldset>
+
         <div className="flex items-center justify-between gap-4">
-          <span className="text-sm text-slate-500">{content.length.toLocaleString("en-US")} characters</span>
+          <span className="text-sm text-slate-500">{content.length.toLocaleString("en-US")} characters<span className="hidden sm:inline"> · Ctrl/⌘ + Enter to create</span></span>
           <button disabled={busy || !content.trim()} className={primary}>{busy ? "Creating..." : "Create paste"}</button>
         </div>
       </form>
