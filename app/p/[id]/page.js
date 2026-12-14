@@ -2,11 +2,12 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import CopyButton from "../../../components/CopyButton";
+import { glass, secondary } from "../../../lib/ui";
 import { peekPaste, nowMs } from "../../../lib/pastes";
 
 export const dynamic = "force-dynamic";
 
-const tag = "rounded-full border border-slate-300 px-3 py-1 text-xs text-slate-500 dark:border-slate-700";
+const tag = "rounded-full border border-white/80 bg-white/55 px-3 py-1 text-xs font-medium text-slate-600 shadow-sm backdrop-blur";
 
 export default async function PastePage({ params }) {
   const { id } = await params;
@@ -21,10 +22,10 @@ export default async function PastePage({ params }) {
         <span className={tag}>{paste.expiresAt ? `Expires ${paste.expiresAt.replace("T", " ").slice(0, 19)} UTC` : "No expiry"}</span>
         <span className={tag}>{paste.remainingViews === null ? "Unlimited API views" : `API views left: ${paste.remainingViews}`}</span>
       </div>
-      <pre className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-5 font-mono text-sm break-words whitespace-pre-wrap shadow-sm dark:border-slate-800 dark:bg-slate-900">{paste.content}</pre>
+      <pre className={`${glass} overflow-x-auto p-6 font-mono text-sm break-words whitespace-pre-wrap`}>{paste.content}</pre>
       <div className="mt-4 flex flex-wrap gap-2">
         <CopyButton text={paste.content} label="Copy text" />
-        <Link href="/" className="rounded-lg border border-slate-300 px-4 py-2 font-semibold dark:border-slate-700">New paste</Link>
+        <Link href="/" className={secondary}>New paste</Link>
       </div>
     </>
   );
