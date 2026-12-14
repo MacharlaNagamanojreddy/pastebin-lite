@@ -17,6 +17,25 @@ export default function PasteForm() {
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [sample, setSample] = useState("");
+
+  // Each card below fills in the form to demonstrate a feature.
+  const examples = [
+    ["Expiring links", "Set a time limit and the paste disappears after it.", "Try a 1 minute link", () => { setExpiry("60"); fill("This paste disappears after 1 minute."); }],
+    ["View limits", "Cap how many times the API will return it.", "Try a 1 view limit", () => { setViews("1"); fill("The API returns this paste only once."); }],
+    ["Safe by default", "Scripts in a paste show as text and never run.", "Try a script", () => fill("<script>alert('hello')</script>")],
+  ];
+
+  function fill(text) {
+    // Never overwrite text the user has typed.
+    if (!content.trim() || content === sample) {
+      setContent(text);
+      setSample(text);
+    }
+    setUrl("");
+    setError("");
+    document.getElementById("paste-form").scrollIntoView({ behavior: "smooth" });
+  }
 
   async function submit(event) {
     event.preventDefault();
@@ -44,7 +63,7 @@ export default function PasteForm() {
 
   return (
     <div className="space-y-5">
-      <form onSubmit={submit} className={`${glass} space-y-5 p-5 sm:p-7`}>
+      <form id="paste-form" onSubmit={submit} className={`${glass} space-y-5 p-5 sm:p-7`}>
         <label className="block text-sm font-semibold">
           Your text
           <textarea
@@ -107,6 +126,18 @@ export default function PasteForm() {
           </div>
         </section>
       )}
+
+      <ul className="grid gap-4 pt-3 sm:grid-cols-3">
+        {examples.map(([title, text, action, run]) => (
+          <li key={title}>
+            <button type="button" onClick={run} className={`${glass} flex h-full w-full cursor-pointer flex-col p-5 text-left transition hover:-translate-y-1 hover:bg-white/80`}>
+              <span className="font-semibold">{title}</span>
+              <span className="mt-1 text-sm text-slate-500">{text}</span>
+              <span className="mt-auto pt-3 text-sm font-semibold text-indigo-600">{action} →</span>
+            </button>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
