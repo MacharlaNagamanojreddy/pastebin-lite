@@ -2,7 +2,7 @@
 
 Create a text paste and share a link to it. Pastes can optionally expire after a time (TTL), after a number of views, or whichever comes first.
 
-Built with Next.js (App Router) and Redis.
+Built with React, Next.js (App Router), Tailwind CSS and Redis.
 
 ## Run locally
 
@@ -34,5 +34,5 @@ Redis, accessed with `ioredis`. Each paste is one hash (`paste:<id>`). Any hoste
 - **Atomic view limits:** a Lua script checks the limits and increments the counter in one step, so concurrent requests cannot over-serve a paste.
 - **HTML views do not count:** the assignment counts API fetches as views. `/p/:id` enforces the same limits without using one up, so `max_views` limits API reads only.
 - **Deterministic time:** with `TEST_MODE=1`, the `x-test-now-ms` header is used as "now" for expiry. Redis key expiry is disabled in this mode so it cannot conflict with simulated time.
-- **Safe rendering:** content is HTML-escaped and the page sends a restrictive Content Security Policy.
+- **Safe rendering:** React escapes paste content, so scripts in a paste never run.
 - **Limits:** content up to 1 MB; `ttl_seconds` up to 100 years.
